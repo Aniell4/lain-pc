@@ -7,10 +7,7 @@
 void _SsVmDamperOff(void) { _svm_damper = 0; }
 void _SsVmDamperOn(void) { _svm_damper = 2; }
 
-/* Byte 0x1d of the voice record (named "unused" in spu_vm_voice.h) is the noise flag this clears. */
-void vmNoiseOff(unsigned char voice)
-{
-    _svm_voice[voice].unused = 0;
-    _svm_voice[voice].vag_id = 0;
-    _svm_voice[voice].pitch = 0;
-}
+/* The SPU's voice registers (0x1f801c00 on the console), which SsUtGetVVol reads back. The
+   port has no register block; the volumes libsnd last queued for each voice stand in for it. */
+extern unsigned short _svm_sreg_buf[];
+unsigned short *_svm_sreg = _svm_sreg_buf;
