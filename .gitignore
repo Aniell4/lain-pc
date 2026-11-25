@@ -1,3 +1,12 @@
 build/
 gen/
 stub/
+
+# game data never goes in this repo
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+SLPS_*
+assets_out/
