@@ -36,6 +36,10 @@ int VSync(int mode)
 		return PsyX_Sys_GetVBlankCount();
 	}
 
+	// lain-pc: PsyCross polls the keyboard, controllers and window only when asked; every game
+	// loop waits for the vertical blank, so poll there.
+	PsyX_UpdateInput();
+
 	if (mode == 0)
 	{
 		PsyX_WaitForTimestep(1);
