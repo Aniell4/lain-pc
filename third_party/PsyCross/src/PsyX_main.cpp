@@ -73,6 +73,8 @@ extern "C" {
 #endif
 
 extern void(*vsync_callback)(void);
+extern "C" void(*PsyX_ExtraVBlankHook)(void);
+void(*PsyX_ExtraVBlankHook)(void) = NULL;
 
 #if defined(_LANGUAGE_C_PLUS_PLUS)||defined(__cplusplus)||defined(c_plusplus)
 }
@@ -177,6 +179,10 @@ int intrThreadMain(void* data)
 				
 				if (vsync_callback)
 					vsync_callback();
+
+				// lain-pc: other vertical-blank interrupt handlers (InterruptCallback) and the CD drive
+				if (PsyX_ExtraVBlankHook)
+					PsyX_ExtraVBlankHook();
 				
 				SDL_UnlockMutex(g_intrMutex);
 				
