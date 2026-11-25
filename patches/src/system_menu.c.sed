@@ -1,0 +1,1 @@
+s|^\(\s*\)free(buffer);|\1/* lain-pc: the original hands this game-heap block to LIBC2's free, which never reclaims\n\1   it (docs/findings.md); glibc would abort. It leaks, as on the console. */\n\1(void)buffer;|

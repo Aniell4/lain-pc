@@ -829,13 +829,18 @@ void ParsePrimitivesLinkedList(u_long* p, int singlePrimitive)
 					eprinterr("got invalid tag length %d, code %d\n", tagLength, reinterpret_cast<P_TAG*>(basePacket)->code);
 				}
 
+				// lain-pc: a tag may hold several GPU commands back to back, sharing the one tag
+				// word (libgs builds sprites, lines and fills that way). ParsePrimitive reads a
+				// command through the word before it, so step by each command's own length.
 				uintptr_t currentPacket = basePacket;
-				const uintptr_t endPacket = basePacket + (tagLength + P_LEN) * sizeof(u_int);
+				const uintptr_t endPacket = basePacket + tagLength * sizeof(u_int);
 				int primLength = 0;
 				while (currentPacket < endPacket)
 				{
 					primLength = ParsePrimitive(reinterpret_cast<P_TAG*>(currentPacket));
-					currentPacket += (primLength + P_LEN) * sizeof(u_int);
+					if (primLength <= 0)
+						break;
+					currentPacket += primLength * sizeof(u_int);
 				}
 
 				if (currentPacket != endPacket)
@@ -1435,7 +1440,8 @@ static int ProcessDrawEnv(P_TAG* polyTag)
 {
 	const u_int* codePtr = (u_int*)&polyTag->pad0;
 	int processedLongs = 0;
-	for (int i = 0; i < polyTag->len; ++i)
+	// lain-pc: one GP0(Ex) command a call; the walker steps over the rest
+	for (int i = 0; i < 1; ++i)
 	{
 		const u_int code = codePtr[i];
 		const int primSubType = code >> 24 & 0x0F;
@@ -1491,9 +1497,8 @@ static int ProcessDrawEnv(P_TAG* polyTag)
 			//MaskEvalAND = (*cb & 2) ? 0x8000 : 0x0000;
 			break;
 		}
-		case 0:
-			// proceed to next primitive tag
-			return processedLongs;
+		default:
+			break;
 		}
 		++processedLongs;
 	}
@@ -1543,6 +1548,18 @@ int ParsePrimitive(P_TAG* polyTag)
 		const int primSubType = polyTag->code & 0x0F;
 		if (primSubType == 0x0)
 		{
+			primLength = 1; // lain-pc: GP0(00h) is a one-word NOP
+		}
+		else if (primSubType == 0x2)
+		{
+			// lain-pc: GP0(02h) fill rectangle (BLK_FILL, GsSortClear): colour, y:x, h:w
+			const u_int* w = (u_int*)&polyTag->pad0;
+			RECT16 rect;
+			rect.x = (short)(w[1] & 0x3F0);
+			rect.y = (short)((w[1] >> 16) & 0x1FF);
+			rect.w = (short)((((w[2] & 0x3FF) + 0xF) & ~0xF));
+			rect.h = (short)((w[2] >> 16) & 0x1FF);
+			ClearImage(&rect, w[0] & 0xFF, (w[0] >> 8) & 0xFF, (w[0] >> 16) & 0xFF);
 			primLength = 3;
 		}
 		else if (primSubType == 0x1)
