@@ -150,7 +150,9 @@ static int decode_macroblock(void)
         }
     M.pending_bytes = M.depth24 ? 16 * 16 * 3 : 16 * 16 * 2;
     M.pending_pos = 0;
-    PortCost(M.depth24 ? 100.0 : 250.0); /* 15-bit frames are clips, which the program masks */
+    /* Clips (mode 0, no STP) are masked by the CPU column by column after the MDEC; movies (STP set,
+     * or 24-bit) go straight to video memory, and the MDEC works while the CPU unpacks the next one. */
+    PortCost(M.depth24 || M.stp ? 60.0 : 250.0);
     return 1;
 }
 

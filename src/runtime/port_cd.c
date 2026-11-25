@@ -202,7 +202,7 @@ static void fire(CdlCB cb, u_char intr, u_char *result)
 }
 
 /* the stream ring (Sony's streaming library) */
-#define ST_SLOTS 6
+#define ST_SLOTS 4 /* the program's ring is 32 sectors: three or four frames */
 #define ST_PAYLOAD 2016
 static struct {
     int active;
@@ -570,6 +570,15 @@ u_int StGetNext(u_int **addr, u_int **header)
         *header = (u_int *)&St.header[best];
     }
     SDL_UnlockMutex(g_intrMutex);
+    if (best < 0) {
+        /* The movie code polls this up to 4,000,000 times before giving up on a frame; on the
+         * console each call took a few microseconds, so it waited seconds for the drive. Spinning
+         * here at PC speed would give up in a fraction of that and keep the drive thread from the
+         * lock; take the console's time per call instead. */
+        Uint64 until = SDL_GetPerformanceCounter() + SDL_GetPerformanceFrequency() / 400000;
+        while (SDL_GetPerformanceCounter() < until)
+            ;
+    }
     return best < 0;
 }
 
