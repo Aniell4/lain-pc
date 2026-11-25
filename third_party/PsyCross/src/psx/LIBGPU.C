@@ -43,12 +43,13 @@ int ClearImage2(RECT16* rect, u_char r, u_char g, u_char b)
 
 int DrawSync(int mode)
 {
-	// Update VRAM seems needed to be here
-	GR_UpdateVRAM();
-	GR_ReadFramebufferDataToVRAM();
-
 	if (g_splitIndex > 0)// && g_GPUDisabledState == 0) // don't do flips if nothing to draw.
 	{
+		// lain-pc: sync VRAM only when something is drawn. Lain calls DrawSync after each of
+		// many small LoadImages a frame (clip columns, text); a full VRAM upload each time made
+		// it crawl on integrated GPUs.
+		GR_UpdateVRAM();
+		GR_ReadFramebufferDataToVRAM();
 		DrawAllSplits();
 		//PsyX_EndScene();
 	}
@@ -439,6 +440,9 @@ void DrawOTag(u_long* p)
 
 		ParsePrimitivesLinkedList(p, 0);
 
+		// lain-pc: VRAM is synced here now, not at every DrawSync
+		GR_UpdateVRAM();
+		GR_ReadFramebufferDataToVRAM();
 		DrawAllSplits();
 	} while (g_dbg_emulatorPaused);
 }

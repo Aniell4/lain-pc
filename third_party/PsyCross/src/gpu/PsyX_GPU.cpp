@@ -1559,7 +1559,9 @@ int ParsePrimitive(P_TAG* polyTag)
 			rect.y = (short)((w[1] >> 16) & 0x1FF);
 			rect.w = (short)((((w[2] & 0x3FF) + 0xF) & ~0xF));
 			rect.h = (short)((w[2] >> 16) & 0x1FF);
-			ClearImage(&rect, w[0] & 0xFF, (w[0] >> 8) & 0xFF, (w[0] >> 16) & 0xFF);
+			// the draw buffer only: GsSortClear clears what is drawn into, and clearing the CPU
+			// copy of VRAM too would force a full VRAM upload every frame
+			GR_Clear(rect.x, rect.y, rect.w, rect.h, w[0] & 0xFF, (w[0] >> 8) & 0xFF, (w[0] >> 16) & 0xFF);
 			primLength = 3;
 		}
 		else if (primSubType == 0x1)
