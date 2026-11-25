@@ -60,6 +60,7 @@ for d in libgs snd snd/vm gte; do
     done
 done
 cc_one "$ROOT/gen/src/lib/press/encspu.c" "$B/lib/press_encspu.o"
+cc_one "$ROOT/gen/src/lib/nitrbs/INIT.c" "$B/lib/nitrbs_INIT.o"
 for f in "$ROOT"/src/lib/*.c "$ROOT"/src/runtime/*.c; do
     cc_one "$f" "$B/lib/port_$(basename "$f" .c).o"
 done
