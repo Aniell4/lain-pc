@@ -11,6 +11,8 @@
 #include <sys/types.h>
 #include <string.h>
 
+void PortCost(double us);
+
 #define MDEC_CMD_DEPTH16 0x08000000
 #define MDEC_CMD_STP     0x02000000
 #define MDEC_EOB         0xfe00
@@ -148,6 +150,7 @@ static int decode_macroblock(void)
         }
     M.pending_bytes = M.depth24 ? 16 * 16 * 3 : 16 * 16 * 2;
     M.pending_pos = 0;
+    PortCost(M.depth24 ? 100.0 : 250.0); /* 15-bit frames are clips, which the program masks */
     return 1;
 }
 

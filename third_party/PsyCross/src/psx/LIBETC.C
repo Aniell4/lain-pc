@@ -46,14 +46,19 @@ int VSync(int mode)
 		PortGpuPresent();
 	}
 
-	if (mode == 0)
+	// lain-pc: a frame lasts as many blanks as its work took on the console (port_timing.c)
 	{
-		PsyX_WaitForTimestep(1);
-	}
-	else if (mode > 0)
-	{
-		// lain-pc: VSync(n) waits n vertical blanks
-		PsyX_WaitForTimestep(mode);
+		extern int PortFrameVBlanks(void);
+		int fields = PortFrameVBlanks();
+		if (mode == 0)
+		{
+			PsyX_WaitForTimestep(fields);
+		}
+		else if (mode > 0)
+		{
+			// VSync(n) waits n vertical blanks
+			PsyX_WaitForTimestep(mode > fields ? mode : fields);
+		}
 	}
 
 	return PsyX_Sys_GetVBlankCount();

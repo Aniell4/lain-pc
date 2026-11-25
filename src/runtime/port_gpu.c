@@ -63,9 +63,12 @@ static inline unsigned short blend(unsigned short bg, unsigned short fg, int mod
 
 /* Writes one pixel. semi: the primitive is semi-transparent (for textures, only where the texel
    has bit 15). */
+static unsigned long sPixels;
+
 static inline void plot(int x, int y, unsigned short c, int semi)
 {
     unsigned short *d;
+    sPixels++;
     if (x < G.clip_x0 || x > G.clip_x1 || y < G.clip_y0 || y > G.clip_y1)
         return;
     d = &vram[y & (VH - 1)][x & (VW - 1)];
@@ -460,6 +463,8 @@ static int gp0(const u_long *w, int max)
 /* ---- ordering tables ---- */
 #define TERMINATOR 0xffffff
 
+void PortCost(double us);
+
 void DrawOTag(u_long *p)
 {
     u_long *node = p;
@@ -473,6 +478,8 @@ void DrawOTag(u_long *p)
             break;
         node = (u_long *)(tag & 0xffffff);
     }
+    PortCost(sPixels * 0.05);
+    sPixels = 0;
 }
 
 void DrawPrim(void *p)

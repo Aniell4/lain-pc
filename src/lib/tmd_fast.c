@@ -19,6 +19,7 @@
 #include <inline_c.h>
 
 extern u_long GsTON;
+void PortCost(double us);
 
 enum {
     R_VXY0 = 0, R_VZ0 = 1, R_RGB = 6, R_OTZ = 7,
@@ -72,6 +73,8 @@ static PACKET *run(const Layout *L, int mode, const u_char *prim, const void *ve
     const int words_per_vertex = 1 + L->textured + (L->gouraud ? 1 : 0);
     const int len = words_per_vertex * L->nv + (L->gouraud ? 0 : 1);
     u_long *org = (u_long *)ot->org;
+
+    PortCost(n * 5.0);
 
     for (; n > 0; n--, prim += L->stride) {
         u_long xy[4], col[4], otz, code;
