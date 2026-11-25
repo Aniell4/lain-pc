@@ -10,3 +10,4 @@ stub/
 *.chd
 SLPS_*
 assets_out/
+test.log

@@ -16,6 +16,7 @@ export LAIN ASSETS
 [ -d "$ASSETS/content" ] || { echo "run: python3 -I tools/extract_assets.py SLPS_016.03 $ASSETS" >&2; exit 1; }
 
 sh "$ROOT/tools/prepare.sh"
+rm -rf "$B/game" "$B/lib" "$B/psycross" "$B/libpsycross.a"   # never link stale objects
 mkdir -p "$B/game" "$B/lib" "$B/psycross"
 
 CFLAGS="-m32 -std=gnu11 -O1 -g -w -fno-strict-aliasing -fcommon -fno-pie \
