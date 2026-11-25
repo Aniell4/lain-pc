@@ -1,3 +1,4 @@
+#include <string.h>
 #include "psx/libgte.h"
 #include "psx/inline_c.h"
 #include "psx/gtemac.h"
@@ -341,7 +342,8 @@ MATRIX* MulMatrix(MATRIX* m0, MATRIX* m1)
 	MATRIX tmp;
 	gte_MulMatrix0(m0, m1, &tmp);
 
-	*m0 = tmp;
+	/* lain-pc: the rotation part only; the PS1 leaves m0->t as it was */
+	memcpy(m0->m, tmp.m, sizeof(tmp.m));
 
 	return m0;
 }
@@ -352,7 +354,8 @@ MATRIX* MulMatrix2(MATRIX* m0, MATRIX* m1)
 	MATRIX tmp;
 	gte_MulMatrix0(m0, m1, &tmp);
 
-	*m1 = tmp;
+	/* lain-pc: the rotation part only; the PS1 leaves m1->t as it was */
+	memcpy(m1->m, tmp.m, sizeof(tmp.m));
 
 	return m1;
 }

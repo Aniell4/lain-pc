@@ -67,6 +67,9 @@ static u_long light(int mode, u_long base, const u_long *normal)
     return MFC2(R_RGB2);
 }
 
+/* debugging: why polygons were dropped (LAIN_DEBUG_TMD) */
+unsigned long gTmdStats[5]; /* drawn, flag after RTPT, back face, flag after RTPS, last flag */
+
 static PACKET *run(const Layout *L, int mode, const u_char *prim, const void *vert, const void *norm,
                    PACKET *packet, int n, int shift, GsOT *ot)
 {
@@ -85,19 +88,27 @@ static PACKET *run(const Layout *L, int mode, const u_char *prim, const void *ve
         load_v(2, at_index(vert, prim, L->v[1]));
         load_v(4, at_index(vert, prim, L->v[2]));
         doCOP2(OP_RTPT);
-        if ((int)CFC2(R_FLAG) < 0)
+        if ((int)CFC2(R_FLAG) < 0) {
+            gTmdStats[1]++;
+            gTmdStats[4] = CFC2(R_FLAG);
             continue;
+        }
         doCOP2(OP_NCLIP);
-        if ((int)MFC2(R_MAC0) <= 0)
+        if ((int)MFC2(R_MAC0) <= 0) {
+            gTmdStats[2]++;
             continue;
+        }
         xy[0] = MFC2(R_SXY0);
         xy[1] = MFC2(R_SXY1);
         xy[2] = MFC2(R_SXY2);
         if (L->nv == 4) {
             load_v(R_VXY0, at_index(vert, prim, L->v[3]));
             doCOP2(OP_RTPS);
-            if ((int)CFC2(R_FLAG) < 0)
+            if ((int)CFC2(R_FLAG) < 0) {
+                gTmdStats[3]++;
+                gTmdStats[4] = CFC2(R_FLAG);
                 continue;
+            }
             xy[3] = MFC2(R_SXY2);
             doCOP2(OP_AVSZ4);
         } else {
@@ -169,6 +180,7 @@ static PACKET *run(const Layout *L, int mode, const u_char *prim, const void *ve
             *tag = (t & 0xff000000) | ((u_long)p & 0xffffff);
         }
         packet += (len + 1) * 4;
+        gTmdStats[0]++;
     }
     return packet;
 }

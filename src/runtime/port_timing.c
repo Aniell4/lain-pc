@@ -13,9 +13,13 @@
  *
  * LAIN_SPEED scales the result (1.0 by default; 0.5 = twice the work fits a frame, faster). */
 #include <stdlib.h>
+#include <stdio.h>
 
 static double sCostUs;
 static double sScale = -1;
+static int sTrace = -1; /* LAIN_TIMING=1: print the frames' costs every 2 seconds */
+static double sTraceSum, sTraceMax;
+static int sTraceFrames, sTraceFields;
 
 void PortCost(double us)
 {
@@ -33,8 +37,9 @@ int PortFrameVBlanks(void)
         if (sScale < 0)
             sScale = 0;
     }
+    if (sTrace < 0)
+        sTrace = getenv("LAIN_TIMING") != NULL;
     fields = sCostUs * sScale / 16683.0;
-    sCostUs = 0;
     n = (int)fields;
     if (n < fields)
         n++;
@@ -42,5 +47,19 @@ int PortFrameVBlanks(void)
         n = 1;
     if (n > 30)
         n = 30;
+    if (sTrace) {
+        sTraceSum += sCostUs;
+        if (sCostUs > sTraceMax)
+            sTraceMax = sCostUs;
+        sTraceFrames++;
+        sTraceFields += n;
+        if (sTraceFields >= 120) {
+            fprintf(stderr, "[timing] %d frames in %d fields, cost avg %.0f us max %.0f us\n", sTraceFrames,
+                    sTraceFields, sTraceSum / sTraceFrames, sTraceMax);
+            sTraceSum = sTraceMax = 0;
+            sTraceFrames = sTraceFields = 0;
+        }
+    }
+    sCostUs = 0;
     return n;
 }
