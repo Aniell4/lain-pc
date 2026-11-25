@@ -18,7 +18,7 @@ import re
 import struct
 import sys
 
-LAIN = os.environ.get("LAIN", "/home/claude/src/lain")
+LAIN = os.environ.get("LAIN", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lain"))
 
 
 def load_exe(path):
