@@ -218,3 +218,21 @@ LIT(GsTMDfastF3GL, F3G, M_L) LIT(GsTMDfastF3GLFG, F3G, M_LFG) LIT(GsTMDfastF3GNL
 LIT(GsTMDfastG3GL, G3G, M_L) LIT(GsTMDfastG3GLFG, G3G, M_LFG) LIT(GsTMDfastG3GNL, G3G, M_NL)
 LIT(GsTMDfastF4GL, F4G, M_L) LIT(GsTMDfastF4GLFG, F4G, M_LFG) LIT(GsTMDfastF4GNL, F4G, M_NL)
 LIT(GsTMDfastG4GL, G4G, M_L) LIT(GsTMDfastG4GLFG, G4G, M_LFG) LIT(GsTMDfastG4GNL, G4G, M_NL)
+
+/* The subdividing variants (GsDIV1..5 in an object's attribute). No object of the game sets those
+   bits, so GsSortObject4 never reaches them; they draw undivided, as the fast routines do. */
+#define DIV_LIT(kind, suf)                                                                     \
+    PACKET *GsTMDdiv##kind##suf(u_long *prim, u_long *vert, u_long *norm, PACKET *packet,      \
+                                int n, int shift, GsOT *ot, u_long *scratch)                   \
+    {                                                                                          \
+        return GsTMDfast##kind##suf(prim, vert, norm, packet, n, shift, ot, scratch);          \
+    }
+#define DIV_LIT3(kind) DIV_LIT(kind, L) DIV_LIT(kind, LFG) DIV_LIT(kind, NL)
+#define DIV_N(name)                                                                            \
+    PACKET *GsTMDdiv##name(u_long *prim, u_long *vert, PACKET *packet, int n, int shift,      \
+                           GsOT *ot, u_long *scratch)                                          \
+    {                                                                                          \
+        return GsTMDfast##name(prim, vert, packet, n, shift, ot, scratch);                     \
+    }
+DIV_LIT3(F3) DIV_LIT3(G3) DIV_LIT3(TF3) DIV_LIT3(TG3) DIV_LIT3(F4) DIV_LIT3(G4) DIV_LIT3(TF4) DIV_LIT3(TG4)
+DIV_N(NF3) DIV_N(NG3) DIV_N(TNF3) DIV_N(TNG3) DIV_N(NF4) DIV_N(NG4) DIV_N(TNF4) DIV_N(TNG4)
