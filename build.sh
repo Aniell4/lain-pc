@@ -45,7 +45,8 @@ done
 for f in $(find "$P/src" -name '*.cpp' ! -name PsyX_GPU.cpp ! -name PsyX_render.cpp); do
     g++ -std=gnu++17 $PFLAGS -c "$f" -o "$B/psycross/$(basename "$f").o"
 done
-objcopy -W rsin -W rcos "$B/psycross/LIBGTE.C.o"   # Sony's own, from the decomp, win
+objcopy -W rsin -W rcos "$B/psycross/LIBGTE.C.o"
+objcopy -W SetRCnt -W ResetRCnt "$B/psycross/LIBAPI.C.o"   # src/runtime/port_misc.c   # Sony's own, from the decomp, win
 # PsyCross's unimplemented SPU calls; src/runtime/port_xa.c implements them
 objcopy -W SpuSetCommonAttr -W SpuSetCommonCDVolume -W SpuSetCommonCDMix -W SpuSetIRQ \
     -W SpuSetIRQAddr -W SpuSetIRQCallback -W SpuReadDecodedData "$B/psycross/LIBSPU.C.o"

@@ -46,7 +46,53 @@ static void RunExtraVBlank(void)
         gPortCdVBlank();
 }
 
-/* LIBETC's InterruptCallback: only the vertical blank is used (LIBSND's sequencer tick). */
+/* Root counter 2's interrupt, LIBSND's sequencer tick in SS_TICK240 (4,233,600 Hz / 17,640).
+   PsyCross's root counters raise no interrupts, so a thread fires the handler at the rate
+   SetRCnt programmed. */
+#define PORT_IRQ_RCNT2 6
+#define RCNT_CLOCK 4233600.0
+static void (*volatile sRcnt2Handler)(void);
+static volatile unsigned sRcnt2Target = 17640;
+static SDL_Thread *sRcnt2Thread;
+
+static int rcnt2_thread(void *unused)
+{
+    Uint64 freq = SDL_GetPerformanceFrequency();
+    Uint64 next = SDL_GetPerformanceCounter();
+    for (;;) {
+        Uint64 period = (Uint64)(freq * (sRcnt2Target / RCNT_CLOCK));
+        Uint64 now;
+        next += period;
+        now = SDL_GetPerformanceCounter();
+        if (now < next) {
+            Uint64 ms = (next - now) * 1000 / freq;
+            if (ms > 1)
+                SDL_Delay((Uint32)(ms - 1));
+            while (SDL_GetPerformanceCounter() < next)
+                ;
+        } else if (now - next > freq / 10) {
+            next = now; /* after a stall, don't fire a burst to catch up */
+        }
+        if (sRcnt2Handler && g_intrMutex) {
+            SDL_LockMutex(g_intrMutex);
+            if (sRcnt2Handler)
+                sRcnt2Handler();
+            SDL_UnlockMutex(g_intrMutex);
+        }
+    }
+    return 0;
+}
+
+int SetRCnt(int spec, unsigned short target, int mode)
+{
+    if ((spec & 0xffff) == 2 && target)
+        sRcnt2Target = target;
+    return 1;
+}
+
+int ResetRCnt(int spec) { return 1; }
+
+/* LIBETC's InterruptCallback: the vertical blank and root counter 2 (LIBSND's ticks). */
 void *InterruptCallback(int irq, void (*func)(void))
 {
     void *old = 0;
@@ -54,6 +100,11 @@ void *InterruptCallback(int irq, void (*func)(void))
     if (irq == PORT_IRQ_VBLANK) {
         old = (void *)sVBlankHandlers[0];
         sVBlankHandlers[0] = func;
+    } else if (irq == PORT_IRQ_RCNT2) {
+        old = (void *)sRcnt2Handler;
+        sRcnt2Handler = func;
+        if (!sRcnt2Thread)
+            sRcnt2Thread = SDL_CreateThread(rcnt2_thread, "rcnt2", 0);
     }
     return old;
 }
