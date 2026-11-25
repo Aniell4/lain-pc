@@ -69,6 +69,6 @@ for f in "$ROOT"/src/lib/*.c "$ROOT"/src/runtime/*.c; do
 done
 
 echo "== link"
-g++ -m32 -no-pie -Wl,-Ttext-segment=0x400000 -o "$B/lain" "$B"/game/*.o "$B"/lib/*.o "$B/libpsycross.a" \
+g++ -m32 -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--wrap=AllocHeapBlock -o "$B/lain" "$B"/game/*.o "$B"/lib/*.o "$B/libpsycross.a" \
     $(pkg-config --libs sdl2 2>/dev/null || echo -lSDL2) -lopenal -lGL -lm
 echo "built $B/lain"
