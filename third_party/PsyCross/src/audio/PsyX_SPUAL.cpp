@@ -71,7 +71,10 @@ typedef struct
 static SPUMemory s_SpuMemory;
 static SDL_mutex* g_SpuMutex = NULL;
 static int g_spuInit = 0;
-static int s_spuMallocVal = 0;
+// lain-pc: as Sony's SpuMalloc, sound RAM is handed out above the 0x1010 bytes the SPU keeps for
+// the CD and voice decode buffers (SetTransferStartAddr refuses addresses under 0x1010).
+#define SPU_MALLOC_BASE 0x1010
+static int s_spuMallocVal = SPU_MALLOC_BASE;
 
 typedef struct
 {
@@ -292,6 +295,8 @@ void PsyX_SPUAL_ShutdownSound()
 
 int PsyX_SPUAL_Alloc(int size)
 {
+	if (s_spuMallocVal < SPU_MALLOC_BASE)
+		s_spuMallocVal = SPU_MALLOC_BASE;
 	int addr = s_spuMallocVal;
 	s_spuMallocVal += size;
 
@@ -303,13 +308,13 @@ int PsyX_SPUAL_Alloc(int size)
 
 int PsyX_SPUAL_InitAlloc(int num, char* top)
 {
-	s_spuMallocVal = 0;
+	s_spuMallocVal = SPU_MALLOC_BASE;
 	return 0;
 }
 
 void PsyX_SPUAL_Free(u_int addr)
 {
-	s_spuMallocVal = 0;
+	s_spuMallocVal = SPU_MALLOC_BASE;
 }
 
 u_int PsyX_SPUAL_SetTransferStartAddr(u_int addr)
