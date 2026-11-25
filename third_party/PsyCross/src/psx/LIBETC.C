@@ -40,6 +40,12 @@ int VSync(int mode)
 	// loop waits for the vertical blank, so poll there.
 	PsyX_UpdateInput();
 
+	// lain-pc: the software GPU scans the display area out to the window
+	{
+		extern void PortGpuPresent(void);
+		PortGpuPresent();
+	}
+
 	if (mode == 0)
 	{
 		PsyX_WaitForTimestep(1);

@@ -38,10 +38,10 @@ skip_gte() {
 }
 
 echo "== PsyCross"
-for f in $(find "$P/src" \( -name '*.C' -o -name '*.c' \) ! -name LIBCD.C); do
+for f in $(find "$P/src" \( -name '*.C' -o -name '*.c' \) ! -name LIBCD.C ! -name LIBGPU.C ! -name glad.c); do
     gcc -x c -std=gnu11 -include "$ROOT/include/port_compat.h" $PFLAGS -c "$f" -o "$B/psycross/$(basename "$f").o"
 done
-for f in $(find "$P/src" -name '*.cpp'); do
+for f in $(find "$P/src" -name '*.cpp' ! -name PsyX_GPU.cpp ! -name PsyX_render.cpp); do
     g++ -std=gnu++17 $PFLAGS -c "$f" -o "$B/psycross/$(basename "$f").o"
 done
 objcopy -W rsin -W rcos "$B/psycross/LIBGTE.C.o"   # Sony's own, from the decomp, win
@@ -67,8 +67,11 @@ cc_one "$ROOT/gen/src/lib/nitrbs/INIT.c" "$B/lib/nitrbs_INIT.o"
 for f in "$ROOT"/src/lib/*.c "$ROOT"/src/runtime/*.c; do
     cc_one "$f" "$B/lib/port_$(basename "$f" .c).o"
 done
+for f in "$ROOT"/src/runtime/*.cpp; do
+    g++ -m32 -O1 -g -w -fno-pie -c "$f" -o "$B/lib/port_$(basename "$f" .cpp).o"
+done
 
 echo "== link"
 g++ -m32 -no-pie -Wl,-Ttext-segment=0x400000 -Wl,--wrap=AllocHeapBlock -o "$B/lain" "$B"/game/*.o "$B"/lib/*.o "$B/libpsycross.a" \
-    $(pkg-config --libs sdl2 2>/dev/null || echo -lSDL2) -lopenal -lGL -lm
+    $(pkg-config --libs sdl2 2>/dev/null || echo -lSDL2) -lopenal -lm
 echo "built $B/lain"
