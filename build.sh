@@ -38,13 +38,16 @@ skip_gte() {
 }
 
 echo "== PsyCross"
-for f in $(find "$P/src" -name '*.C' -o -name '*.c'); do
+for f in $(find "$P/src" \( -name '*.C' -o -name '*.c' \) ! -name LIBCD.C); do
     gcc -x c -std=gnu11 -include "$ROOT/include/port_compat.h" $PFLAGS -c "$f" -o "$B/psycross/$(basename "$f").o"
 done
 for f in $(find "$P/src" -name '*.cpp'); do
     g++ -std=gnu++17 $PFLAGS -c "$f" -o "$B/psycross/$(basename "$f").o"
 done
 objcopy -W rsin -W rcos "$B/psycross/LIBGTE.C.o"   # Sony's own, from the decomp, win
+# PsyCross's unimplemented SPU calls; src/runtime/port_xa.c implements them
+objcopy -W SpuSetCommonAttr -W SpuSetCommonCDVolume -W SpuSetCommonCDMix -W SpuSetIRQ \
+    -W SpuSetIRQAddr -W SpuSetIRQCallback -W SpuReadDecodedData "$B/psycross/LIBSPU.C.o"
 rm -f "$B/libpsycross.a"; ar rcs "$B/libpsycross.a" "$B"/psycross/*.o
 
 echo "== game"

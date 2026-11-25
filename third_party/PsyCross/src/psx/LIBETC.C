@@ -42,7 +42,8 @@ int VSync(int mode)
 	}
 	else if (mode > 0)
 	{
-		// FIXME: wait many times?
+		// lain-pc: VSync(n) waits n vertical blanks
+		PsyX_WaitForTimestep(mode);
 	}
 
 	return PsyX_Sys_GetVBlankCount();

@@ -278,6 +278,9 @@ DISPENV* PutDispEnv(DISPENV* env)//To Finish
 		currentDispEnv = *env;
 	}
 
+	// lain-pc: the game shows each frame by swapping its display buffers here
+	PsyX_EndScene();
+
 	return 0;
 }
 
