@@ -12,6 +12,7 @@
 #include <string.h>
 
 void PortCost(double us);
+void PortCostMdec(double us);
 
 #define MDEC_CMD_DEPTH16 0x08000000
 #define MDEC_CMD_STP     0x02000000
@@ -152,7 +153,10 @@ static int decode_macroblock(void)
     M.pending_pos = 0;
     /* Clips (mode 0, no STP) are masked by the CPU column by column after the MDEC; movies (STP set,
      * or 24-bit) go straight to video memory, and the MDEC works while the CPU unpacks the next one. */
-    PortCost(M.depth24 || M.stp ? 60.0 : 250.0);
+    if (M.depth24 || M.stp)
+        PortCostMdec(60.0);
+    else
+        PortCost(250.0);
     return 1;
 }
 

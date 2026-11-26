@@ -9,7 +9,7 @@
  * a header word, the codes, padded with end codes to a multiple of 64 halfwords. */
 #include <sys/types.h>
 
-void PortCost(double us);
+void PortCostUnpack(double us);
 
 #define VLC_CODE_COUNT 111
 #define MDEC_HEADER_HI 0x3800
@@ -181,6 +181,6 @@ int UnpackNitrBsFrame(unsigned long *input, unsigned long *output)
     } while (left > 0);
     for (i = 0; i < padded - count; i++)
         *out++ = MDEC_EOB;
-    PortCost(count * 1.5);
+    PortCostUnpack(count * 1.5);
     return 0;
 }

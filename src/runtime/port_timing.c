@@ -11,6 +11,9 @@
  *   GTE transform, lighting and packet of a polygon        ~5 us
  *   GPU, a pixel drawn                                     ~0.05 us
  *
+ * A movie's MDEC decodes one frame while the R3000 unpacks the next, so a frame pays the longer of
+ * the two (PortCostMdec, PortCostUnpack), not their sum.
+ *
  * LAIN_SPEED scales the result (1.0 by default; 0.5 = twice the work fits a frame, faster). */
 #include <stdlib.h>
 #include <stdio.h>
@@ -21,9 +24,21 @@ static int sTrace = -1; /* LAIN_TIMING=1: print the frames' costs every 2 second
 static double sTraceSum, sTraceMax;
 static int sTraceFrames, sTraceFields;
 
+static double sMdecUs, sUnpackUs;
+
 void PortCost(double us)
 {
     sCostUs += us;
+}
+
+void PortCostMdec(double us)
+{
+    sMdecUs += us;
+}
+
+void PortCostUnpack(double us)
+{
+    sUnpackUs += us;
 }
 
 /* The vertical blanks the frame just ended took on the console, at least one. */
@@ -39,6 +54,8 @@ int PortFrameVBlanks(void)
     }
     if (sTrace < 0)
         sTrace = getenv("LAIN_TIMING") != NULL;
+    sCostUs += sMdecUs > sUnpackUs ? sMdecUs : sUnpackUs;
+    sMdecUs = sUnpackUs = 0;
     fields = sCostUs * sScale / 16683.0;
     n = (int)fields;
     if (n < fields)
