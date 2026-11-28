@@ -11,3 +11,7 @@ stub/
 SLPS_*
 assets_out/
 test.log
+
+# logs and caches
+*.log
+__pycache__/
