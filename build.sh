@@ -39,7 +39,7 @@ skip_gte() {
 }
 
 echo "== PsyCross"
-for f in $(find "$P/src" \( -name '*.C' -o -name '*.c' \) ! -name LIBCD.C ! -name LIBGPU.C ! -name glad.c); do
+for f in $(find "$P/src" \( -name '*.C' -o -name '*.c' \) ! -name LIBCD.C ! -name LIBGPU.C ! -name LIBMCRD.C ! -name glad.c); do
     gcc -x c -std=gnu11 -include "$ROOT/include/port_compat.h" $PFLAGS -c "$f" -o "$B/psycross/$(basename "$f").o"
 done
 for f in $(find "$P/src" -name '*.cpp' ! -name PsyX_GPU.cpp ! -name PsyX_render.cpp); do
