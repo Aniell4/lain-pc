@@ -15,12 +15,13 @@ The game is playable on Site A, tested start to grid and through the media playe
 - node-opening clips
 - audio nodes with their pictures and word links
 - movies in the media player, and the idle movies
+- saving and loading. The memory card is a standard 128 KB `.mcr` image, so saves can move to and
+  from emulators.
+- the disc swap: when the game asks for the other disc, the drive changes images by itself
 
-Not yet tested or done:
-- Site B and the automatic disc swap
-- the end roll
-- saves: there is no memory card emulation yet, so progress is lost when you quit
-- the original renders at 320x240; the window just scales it up (4:3)
+Not yet tested: Site B itself and the end roll, both of which need disc 2's data.
+
+The original renders at 320x240; the window scales it up (4:3).
 
 ## Building (Linux)
 
@@ -70,7 +71,12 @@ In the media player, V on **Play** starts the track, and the caption then reads 
 again to leave. Choosing one of the three keywords instead jumps the grid cursor to another node
 that shares that word, as on the console.
 
+Saves go to `~/.local/share/lain-pc/card1.mcr` (or `$XDG_DATA_HOME/lain-pc/`). The game writes one
+file on it, `BISLPS-01603LAINdata`, so you can copy the card to an emulator, or point the port at an
+emulator's card, and the save carries over.
+
 Environment variables:
+- `LAIN_MEMCARD`: path of the memory card image to use instead.
 - `LAIN_SPEED`: scales the emulated cost of each frame. The default is 1.0; lower is faster.
 - `LAIN_TIMING=1`: prints the frames' emulated costs every two seconds. Useful in bug reports.
 
@@ -96,6 +102,8 @@ Environment variables:
   a PlayStation. The port charges each costly operation what it cost on the console (polygons,
   pixels, MDEC macroblocks, bitstream codes) and VSync waits that many fields. A movie's MDEC and
   bitstream unpack overlap, as on the console, so movies lock to the 15 fps stream.
+- **Memory card** (`port_mcrd.c`): libmcrd over a raw `.mcr` image, created formatted on first use
+  and written back atomically on each change.
 - **Sound**: libsnd's sequencer runs on an emulated root counter 2 (240 Hz) over PsyCross's SPU.
 
 ### Things the original relies on
